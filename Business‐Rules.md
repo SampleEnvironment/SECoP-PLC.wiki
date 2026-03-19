@@ -110,7 +110,7 @@ Each documented case corresponds to one validation finding.
 
 - Severity: ERROR  
 - Condition: accessible is not allowed for the module interface class  
-- Message: Accessible not allowed for interface class  
+- Message: Accessible not allowed or implemented on current PLC SEC node for interface class  
 - Path: $.modules.<module>.accessibles.<acc>  
 
 ---
@@ -195,7 +195,7 @@ Each documented case corresponds to one validation finding.
 
 - Severity: ERROR  
 - Condition: type is string and maxchars is missing or not positive  
-- Message: maxchars must be defined and greater than zero for string  
+- Message: On PLC SEC node, maxchars must be defined and greater than zero for string  
 - Path: $.modules.<module>.accessibles.<acc>.datainfo.maxchars  
 
 ---
