@@ -20,4 +20,4 @@ Each parameter is described using the following fields:
 4. **Example value** — taken from the demo configuration file when available  
 5. **Where it is used and how** — reference to the generated PLC code (PRG / FB) and how the parameter is used  
 
-For concrete examples, refer to the [configuration file of the demo project](https://github.com/SampleEnvironment/SECoP-PLC/wiki/Code-Generator-%E2%80%90-Configuration-File-Guide)
+For concrete examples, refer to the [configuration file of the demo project](https://github.com/SampleEnvironment/SECoP-PLC/wiki/Code-Generator-%E2%80%90-SEC-Node-PLC-Demo-%E2%80%90-Configuration-File)
