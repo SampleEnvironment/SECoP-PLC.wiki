@@ -1,7 +1,7 @@
 The configuration file is a JSON file containing two types of data:
 
 1. the SEC Node structure (in the same format as the SEC Node would return in reply to a `describe` message)
-2. extra PLC information (also referenced throughout the documentation as PLC-tooling data or `x-plc` parameters) required by the code generator to generate PLC code, initialise the SEC Node correctly, and map process data to the SECoP layer correctly on real-time.
+2. extra PLC information (also referenced throughout the documentation as PLC-tooling data or `x-plc` parameters) required by the code generator to generate PLC code, initialise the SEC Node correctly, and map process data to the SECoP layer correctly in real time
 
 These two types of data live together in the same JSON tree. In other words, under each SECoP object, an extra `x-plc` object may be added to provide the additional PLC information required for that object.
 
@@ -12,27 +12,12 @@ The `x-plc` parameters exist at two levels:
 
 This page documents all `x-plc` parameters currently supported by the SECoP PLC code generator.
 
-For concrete examples, refer to the demo project configuration file: `secnodeplc_demo_config.json`.
+Each parameter is described using the following fields:
 
----
+1. **Type** — data type as defined in the configuration model  
+2. **When it applies** — conditions under which the parameter is relevant  
+3. **Purpose** — what the parameter represents and why it is needed  
+4. **Example value** — taken from the demo configuration file when available  
+5. **Where it is used and how** — reference to the generated PLC code (PRG / FB) and how the parameter is used  
 
-## 1. SEC Node-level `x-plc` parameters
-
-### `(<node>).x-plc.tcp.server_ip`
-
-1. **Type**  
-   `string`
-
-2. **When it applies**  
-   Always
-
-3. **Purpose**  
-   IP address of the SEC Node TCP server.
-
-4. **Example value**  
-   `"192.168.1.10"`
-
-5. **Where it is used and how**  
-   Used in **PRG `SecopInit`** to initialise the SEC Node TCP server IP:
-   ```st
-   SECOP.GVL.G_st_SecNode.sTcpServerIp := '192.168.1.10';   
+For concrete examples, refer to the [configuration file of the demo project](https://github.com/SampleEnvironment/SECoP-PLC/wiki/Code-Generator-%E2%80%90-Configuration-File-Guide)
