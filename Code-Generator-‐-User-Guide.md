@@ -262,7 +262,7 @@ If you are using the Schneider Electric platform, configure `GPL_TcpServer_SE` a
 
 | Parameter | Recommended value | Notes |
 |---|---:|---|
-| `Gc_uiDataTransferChunkSize` | `2048 or 20000` | Maximum buffer size for send/receive in one function call. Example values: M251 = 2048, M262 = 20000 |
+| `Gc_uiDataTransferChunkSize` | `Tcp Buffer Size` | Maximum buffer size for send/receive in one function call. Example values: M251 = 2048, M262 = 20000 |
 | `Gc_uiSendingMessageMaxSize` | `20000` | Maximum size of a message to be sent. If greater than Gc_uiDataTransferChunkSize, message is split into several chunks that will be sent in consecutive function calls. For M262, it is recommended to set it equal to Gc_uiDataTransferChunkSize to avoid message splitting |
 
 Also configure parameters for vendor-specific libraries if required.
