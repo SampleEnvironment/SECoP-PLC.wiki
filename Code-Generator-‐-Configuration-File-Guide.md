@@ -1,6 +1,6 @@
 The configuration file is a JSON file containing two types of data:
 
-1. the SEC Node structure (in the same format as the SEC Node would return in reply to a `describe` message)
+1. the [Sec Node structure](https://sampleenvironment.github.io/secop-site/specification/descriptive.html#properties-and-descriptive-data) (in the same format as the SEC Node would return in reply to a `describe` message)
 2. extra PLC information (also referenced throughout the documentation as PLC-tooling data or `x-plc` parameters) required by the code generator to generate PLC code, initialise the SEC Node correctly, and map process data to the SECoP layer correctly in real time
 
 These two types of data live together in the same JSON tree. In other words, under each SECoP object, an extra `x-plc` object may be added to provide the additional PLC information required for that object.
@@ -29,7 +29,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 ### `(<node>).x-plc.tcp.server_ip`
 
 1. **Type**  
-   string
+   string containing an IP address
 
 2. **When it applies**  
    Always
@@ -42,7 +42,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 5. **Where it is used and how**  
    Used in PRG SecopInit:  
-   SECOP.GVL.G_st_SecNode.sTcpServerIp := '192.168.1.10';
+   `SECOP.GVL.G_st_SecNode.sTcpServerIp := '192.168.1.10';`
 
 ---
 
@@ -62,14 +62,14 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 5. **Where it is used and how**  
    Used in PRG SecopInit:  
-   SECOP.GVL.G_st_SecNode.uiTcpServerPort := 10767;
+   `SECOP.GVL.G_st_SecNode.uiTcpServerPort := 10767;`
 
 ---
 
 ### `(<node>).x-plc.tcp.interface_healthy_tag`
 
 1. **Type**  
-   bool
+   string containing a boolean expression
 
 2. **When it applies**  
    Always
@@ -82,7 +82,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:  
-   SECOP.GVL.G_st_SecNode.xTcpServerInterfaceReady := G_stStatusPlc.G_xEthReady_If2;
+   `SECOP.GVL.G_st_SecNode.xTcpServerInterfaceReady := G_stStatusPlc.G_xEthReady_If2;`
 
 ---
 
@@ -95,14 +95,14 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Always
 
 3. **Purpose**  
-   SECoP protocol version used by the SEC Node.
+   SECoP protocol version used by the SEC Node, visible on the "describing" message
 
 4. **Example value**  
    "V2019-09-16"
 
 5. **Where it is used and how**  
    Used in PRG SecopInit:  
-   SECOP.GVL.G_st_SecNode.sSecopVersion := 'V2019-09-16';
+   `SECOP.GVL.G_st_SecNode.sSecopVersion := 'V2019-09-16';`
 
 ---
 
@@ -122,7 +122,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:  
-   SECOP.GVL.G_st_SecNode.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;
+   `SECOP.GVL.G_st_SecNode.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;`
 
 ---
 
@@ -137,14 +137,14 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Always
 
 3. **Purpose**  
-   Timestamp used at module level.
+   Timestamp used at module level. Provide the best you can e.g. if the module data is retrieved from an OPC UA connection, use the timestamp provided by the OPC UA server. If you can't retrieve an accurate timestamp from the data source, just use the actual PLC time to provide it.
 
 4. **Example value**  
    "G_stStatusPlc.sSecSinceJan1970Hr"
 
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:  
-   GVL_SecNode.G_st_mf.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;
+   `GVL_SecNode.G_st_mf.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;`
 
 ---
 
@@ -156,7 +156,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    string
 
 2. **When it applies**  
-   Numeric or string values
+   Numeric or string modules
 
 3. **Purpose**  
    PLC expression to read the process value. Use format conversion functions if needed
@@ -166,17 +166,17 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:  
-   GVL_SecNode.G_st_mf.lrValue := REAL_TO_LREAL(G_rMf);
+   `GVL_SecNode.G_st_mf.lrValue := REAL_TO_LREAL(G_rMf);`
 
 ---
 
 ### `(<module>).x-plc.value.enum_tag`
 
 1. **Type**  
-   string
+   string containing an enum tag
 
 2. **When it applies**  
-   Enum values
+   Enum modules
 
 3. **Purpose**  
    PLC variable containing enum state.
@@ -185,17 +185,25 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_iHeatSwitchStatus"
 
 5. **Where it is used and how**  
-   Used in PRG SecopMapFromPlc via CASE mapping.
+   Used in PRG SecopMapFromPlc:
+
+   `CASE G_iHeatSwitchStatus OF`
+
+   `   0: GVL_SecNode.G_st_heatswitch.etValue := ET_Module_heatswitch_value.Off;`
+
+   `   1: GVL_SecNode.G_st_heatswitch.etValue := ET_Module_heatswitch_value.On;`
+
+   `END_CASE`
 
 ---
 
 ### `(<module>).x-plc.value.outofrange_min`
 
 1. **Type**  
-   float
+   same as parameter "value"
 
 2. **When it applies**  
-   Numeric values. Opitonal. Configure if we need out of range errors to be generated.
+   Numeric modules. Optional. Configure it if we need out of range errors to be generated.
 
 3. **Purpose**  
    Lower out-of-range setpoint.
@@ -204,22 +212,25 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    -25
 
 5. **Where it is used and how**  
-   Used in SecopInit:
-   GVL_SecNode.G_st_mf.lrValueOutOfRangeL := -25;
+   Used in SecopInit:  
+   
+   `GVL_SecNode.G_st_mf.lrValueOutOfRangeL := -25;`
    
    Used in module FB:
-   // Return "OutOfRange" error
-	IF (iq_lrValue < iq_lrValueOutOfRangeL OR iq_lrValue > iq_lrValueOutOfRangeH) THEN ...
+
+   `// Return "OutOfRange" error`
+
+   `IF (iq_lrValue < iq_lrValueOutOfRangeL OR iq_lrValue > iq_lrValueOutOfRangeH) THEN ...`
 	
 ---
 
 ### `(<module>).x-plc.value.outofrange_max`
 
 1. **Type**  
-   float
+   same as parameter "value"
 
 2. **When it applies**  
-   Numeric values. Opitonal. Configure if we need out of range errors to be generated.
+   Numeric modules. Optional. Configure if we need out of range errors to be generated.
 
 3. **Purpose**  
    Upper out-of-range setpoint.
@@ -228,12 +239,15 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    25
 
 5. **Where it is used and how**  
-   Used in SecopInit:
-   GVL_SecNode.G_st_mf.lrValueOutOfRangeL := 25;
+   Used in SecopInit:  
+   
+   `GVL_SecNode.G_st_mf.lrValueOutOfRangeL := 25;`
    
    Used in module FB:
-   // Return "OutOfRange" error
-	IF (iq_lrValue < iq_lrValueOutOfRangeL OR iq_lrValue > iq_lrValueOutOfRangeH) THEN ...
+
+   `// Return "OutOfRange" error`
+
+   `IF (iq_lrValue < iq_lrValueOutOfRangeL OR iq_lrValue > iq_lrValueOutOfRangeH) THEN ...`
 
 ---
 
@@ -242,7 +256,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 ### `(<module>).x-plc.status.disabled_expr`
 
 1. **Type**  
-   string
+   string containing a boolean expression
 
 2. **When it applies**  
    When status DISABLED exists
@@ -254,8 +268,9 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_xMfInMaintenance"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-   IF G_xMfInMaintenance THEN
+   Used in SecopMapFromPlc:  
+   
+   `IF G_xMfInMaintenance THEN ...`
 
 ---
 
@@ -274,15 +289,16 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "Cryomagnet in maintenance mode"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-	GVL_SecNode.G_st_mf.stErrorReport.sDescription := 'Cryomagnet in maintenance mode';   
+   Used in SecopMapFromPlc:  
+   
+   `GVL_SecNode.G_st_mf.stErrorReport.sDescription := 'Cryomagnet in maintenance mode';`   
 
 ---
 
 ### `(<module>).x-plc.status.comm_error_expr`
 
 1. **Type**  
-   bool
+   string containing a boolean expression
 
 2. **When it applies**  
    Optional
@@ -294,8 +310,9 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_xTc1CommsError"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-   IF G_xTc1CommsError THEN
+   Used in SecopMapFromPlc:  
+   
+   `IF G_xTc1CommsError THEN ...`
 
 ---
 
@@ -314,15 +331,15 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "Temperature controller 1 - Communication fault"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-   IF G_xTc1CommsError THEN
-   GVL_SecNode.G_st_tc1.stErrorReport.sDescription := 'Temperature controller 1 - Communication fault';
+   Used in SecopMapFromPlc:  
+   
+   `GVL_SecNode.G_st_tc1.stErrorReport.sDescription := 'Temperature controller 1 - Communication fault';`
 ---
 
 ### `(<module>).x-plc.status.hw_error_expr`
 
 1. **Type**  
-   bool
+   string containing a boolean expression
 
 2. **When it applies**  
    Optional
@@ -334,8 +351,9 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_xMfHwError"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-   IF G_xMfHwError THEN
+   Used in SecopMapFromPlc:  
+   
+   `IF G_xMfHwError THEN ...`
 
 ---
 
@@ -354,8 +372,9 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "Cryomagnet fault"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
-   GVL_SecNode.G_st_mf.stErrorReport.sDescription := 'Cryomagnet in maintenance mode';
+   Used in SecopMapFromPlc:  
+   
+   `GVL_SecNode.G_st_mf.stErrorReport.sDescription := 'Cryomagnet in maintenance mode';`
 
 ---
 
@@ -364,7 +383,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 ### `(<module>).x-plc.target.write_stmt`
 
 1. **Type**  
-   string
+   string containing an assignment statement
 
 2. **When it applies**  
    Numeric or String. Writable or Drivable. 
@@ -376,17 +395,18 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal)"
 
 5. **Where it is used and how**  
-   Used in SecopMapToPlc:
-	IF fbRtrigApplyTarget_mf.Q THEN
-		G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal);
-		...
+   Used in SecopMapToPlc:  
+   
+   `IF fbRtrigApplyTarget_mf.Q THEN`
+
+      `   G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal);`
 
 ---
 
 ### `(<module>).x-plc.target.enum_tag`
 
 1. **Type**  
-   string
+   string containing an enum tag
 
 2. **When it applies**  
    Enum. Writable or Drivable.
@@ -398,20 +418,24 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    "G_iHeatSwitchCmd"
 
 5. **Where it is used and how**  
-   Used in SecopMapToPlc:
-IF fbRtrigApplyTarget_heatswitch.Q THEN
-	CASE GVL_SecNode.G_st_heatswitch.etTargetChangeNewVal OF
-		0: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.Off;
-		1: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.On;
-	END_CASE
-	...
+   Used in SecopMapToPlc:  
+   
+   `IF fbRtrigApplyTarget_heatswitch.Q THEN`
+
+      `   CASE GVL_SecNode.G_st_heatswitch.etTargetChangeNewVal OF`
+
+         `   0: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.Off;`
+
+         `   1: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.On;`
+
+      `   END_CASE`
 
 ---
 
 ### `(<module>).x-plc.target.change_possible_expr`
 
 1. **Type**  
-   bool
+   string containing a boolean expression
 
 2. **When it applies**  
    Writable or Drivable
@@ -423,16 +447,18 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
    "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled"
 
 5. **Where it is used and how**  
-   Used in SecopMapFromPlc:
+   Used in SecopMapFromPlc:  
+   
    // Target change interlock
-	GVL_SecNode.G_st_mf.stTargetWrite.xPossible := NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;
+
+   `GVL_SecNode.G_st_mf.stTargetWrite.xPossible := NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;`
 
 ---
 
 ### `(<module>).x-plc.target.reach_timeout_s`
 
 1. **Type**  
-   integer. Number of seconds
+   integer (number of seconds)
 
 2. **When it applies**  
    Drivable
@@ -444,15 +470,16 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
    300
 
 5. **Where it is used and how**  
-   Used in SecopInit:
-	GVL_SecNode.G_st_mf.stTargetDrive.timTimeout := T#300S;
+   Used in SecopInit:  
+   
+   `GVL_SecNode.G_st_mf.stTargetDrive.timTimeout := T#300S;`
 
 ---
 
 ### `(<module>).x-plc.target.reach_abs_tolerance`
 
 1. **Type**  
-   float
+   numeric
 
 2. **When it applies**  
    Numeric Drivable
@@ -464,8 +491,9 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
    0.1
 
 5. **Where it is used and how**  
-   Used in SecopInit:
-   GVL_SecNode.G_st_mf.lrTargetDriveTolerance := 0.1;
+   Used in SecopInit:  
+   
+   `GVL_SecNode.G_st_mf.lrTargetDriveTolerance := 0.1;`
 
 ---
 
@@ -474,7 +502,7 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
 ### `(<module>).x-plc.clear_errors.cmd_stmt`
 
 1. **Type**  
-   string
+   string containing PLC logic
 
 2. **When it applies**  
    When clear_errors exists. Optional
@@ -486,14 +514,21 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
    "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
 
 5. **Where it is used and how**  
-   Used in SecopMapToPlc:
-	// Apply "clear_errors" command
-	IF GVL_SecNode.G_st_mf.xClearErrors THEN
-		GVL_SecNode.G_st_mf.stErrorReport.xActive := FALSE;
-		GVL_SecNode.G_st_mf.stErrorReport.sClass := '';
-		GVL_SecNode.G_st_mf.stErrorReport.sDescription := '';
-		IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF	
-	END_IF
+   Used in SecopMapToPlc:  
+   
+   `// Apply "clear_errors" command`
+
+   `IF GVL_SecNode.G_st_mf.xClearErrors THEN`
+
+   `   GVL_SecNode.G_st_mf.stErrorReport.xActive := FALSE;`
+
+   `   GVL_SecNode.G_st_mf.stErrorReport.sClass := '';`
+
+   `   GVL_SecNode.G_st_mf.stErrorReport.sDescription := '';`
+
+   `   IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF	`
+
+   `END_IF`
 
 ---
 
@@ -505,18 +540,20 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
    string
 
 2. **When it applies**  
-   Non-enum customised parameter
+   Numeric or string customised parameter
 
 3. **Purpose**  
-   Read custom parameter.
+   Read custom parameter value
 
 4. **Example value**  
    "G_sTc1ChannelATempSensorId"
 
 5. **Where it is used and how**  
    Used in SecopMapFromPlc:
-	// _sensor
-	GVL_SecNode.G_st_tc1.s_Sensor := G_sTc1ChannelATempSensorId;   
+
+   `// _sensor`
+
+   `GVL_SecNode.G_st_tc1.s_Sensor := G_sTc1ChannelATempSensorId;  ` 
 
 ---
 
@@ -534,11 +571,16 @@ IF fbRtrigApplyTarget_heatswitch.Q THEN
 4. **Example value**
    "plc_tag_for_enum_custom_param"  
 
-5. **Where it is used and how** 
+5. **Where it is used and how**
    Used in SecopMapFromPlc:
-	CASE plc_tag_for_enum_custom_param OF 
-		value0: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key0;		
-		value1: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key1;
-		...
-	END_CASE 
+
+   `CASE plc_tag_for_enum_custom_param OF `
+
+   `   value0: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key0;		`
+
+   `   value1: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key1;`
+
+   `   ...`
+
+   `END_CASE `
 
