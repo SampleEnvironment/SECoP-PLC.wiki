@@ -356,7 +356,7 @@ You may also refer to the PLC SEC Node demo project as a reference.
 Recommended sequence:
 
 - Clean all
-- Build all
+- Build project
 - Check for SECoP library version warnings
 
 ---
