@@ -335,6 +335,8 @@ Refer to:
 
 Import all generated PLCopenXML files containing the SEC Node code into the PLC project.
 
+Add POU calls to PLC Task Configuration, in this order: `SecopMapFromPlc`, `SECOP.Server`, `SecopMapToPlc`
+
 ---
 
 ### 6) Complete the remaining PLC implementation using the task list
