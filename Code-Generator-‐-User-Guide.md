@@ -178,17 +178,27 @@ For an example, refer to:
 
 ### 8) Convert the Structured Text files to PLC IDE importable XML files
 
-After the Structured Text files are generated, they are converted into PLCopenXML files importable from the PLC IDE.
+After the Structured Text files are generated, they are packaged into a single PLCOpenXML file
+importable from the PLC IDE.
 
-The conversion is performed from the already generated contents of the `st/` directory. The XML generation mirrors the same output structure and filenames as the Structured Text directory.
+The conversion is performed from the already generated contents of the `st/` directory.
 
 Generated output:
 
-- `PLCOpenXML/` directory  
-  Same structure as `st/`, including a `modules/` subdirectory.  
-  Files keep the same names, but use XML format instead of ST.
+- `plcopenxml/SecNode.xml`  
+  A single PLCOpenXML file containing all generated artefacts:
+  - enum types (`ET_Module_*`)
+  - struct types (`ST_Module_*`)
+  - function blocks (`FB_Module_*`, `FB_SecopProcessModules`)
+  - programs (`SecopInit`, `SecopMapFromPlc`, `SecopMapToPlc`)
+  - global variable list (`GVL_SecNode`)
 
-The XML generation stage is template-based. In practice, the code generator renders PLCopenXML wrapper files around each generated Structured Text artefact, so that they can be imported directly into the PLC IDE.
+The file is compliant with the PLCOpen XML TC6 format (`xmlns="http://www.plcopen.org/xml/tc6_0200"`)
+and can be imported directly into Codesys-based IDEs such as Schneider Electric Machine Expert.
+
+On import, all artefacts appear grouped inside a folder named **SecNode** in the IDE project tree,
+making it easy to identify the generated code.
+
 
 ---
 
