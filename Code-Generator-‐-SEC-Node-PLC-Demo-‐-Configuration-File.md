@@ -21,7 +21,7 @@ Below is the full configuration file used in the demo project.
       "interface_classes": ["Drivable"],
       "features": [],
       "description": "Heatswitch for `mf` device",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/HeatSwitch",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current state (on or off)",
@@ -101,11 +101,11 @@ Below is the full configuration file used in the demo project.
         },
         "target": {
           "enum_tag": "G_iHeatSwitchCmd",
-          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;",
+          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 60
         },
         "clear_errors": {
-          "cmd_stmt": ""
+          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
         }
       }
     },
@@ -115,7 +115,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "simulates some cryomagnet with persistent/non-persistent switching",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/Magnet",
+      "implementation": "ggithub.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current field in T",
@@ -207,8 +207,8 @@ Below is the full configuration file used in the demo project.
           "hw_error_description": "Cryomagnet fault"
         },
         "target": {
-          "write_stmt": "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal);",
-          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;",
+          "write_stmt": "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTarget)",
+          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 300,
           "reach_abs_tolerance" : 0.1
         },
@@ -223,7 +223,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/TempSensor",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Sample temperature",
@@ -308,10 +308,13 @@ Below is the full configuration file used in the demo project.
           "hw_error_description": "Sample chamber Temperature Sensor fault"
         },
         "target": {
-          "write_stmt": "G_rSampleChTempSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_ts.lrTargetChangeNewVal);",
-          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;",
+          "write_stmt": "G_rSampleChTempSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_ts.lrTarget)",
+          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 60,
           "reach_abs_tolerance": 0.1
+        },
+        "clear_errors": {
+          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
         },
         "custom_parameters": {
           "_sensor": {
@@ -326,7 +329,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/lakeshore336",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Coil temperature",
@@ -393,6 +396,9 @@ Below is the full configuration file used in the demo project.
           "comm_error_expr": "G_xTc1CommsError",
           "comm_error_description": "Temperature controller 1 - Communication fault"
         },
+        "clear_errors": {
+          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
+        },
         "custom_parameters": {
           "_sensor": {
             "read_expr": "G_sTc1ChannelATempSensorId"
@@ -406,7 +412,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/lakeshore336",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Coil temperature",
@@ -473,6 +479,9 @@ Below is the full configuration file used in the demo project.
           "comm_error_expr": "G_xTc2CommsError",
           "comm_error_description": "Temperature controller 2 - Communication fault"
         },
+        "clear_errors": {
+          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
+        },
         "custom_parameters": {
           "_sensor": {
             "read_expr": "G_sTc2ChannelATempSensorId"
@@ -486,7 +495,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some label indicating the state of the magnet `mf`.",
-      "implementation": "frappy_demo.modules.Label",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "final value of label string",
@@ -540,7 +549,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "Current setpoint",
-      "implementation": "github.com/SampleEnvironment/SECoP/PLC/currentsetpoint",
+      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current value of the module",
@@ -610,11 +619,11 @@ Below is the full configuration file used in the demo project.
           "hw_error_description": "Current Setpoint device fault"
         },
         "target": {
-          "write_stmt": "G_lrCurrentSpApplied :=  GVL_SecNode.G_st_currentsp.lrTarget;",
-          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled;"
+          "write_stmt": "G_lrCurrentSpApplied :=  GVL_SecNode.G_st_currentsp.lrTarget",
+          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled"
         },
         "clear_errors": {
-          "cmd_stmt": ""
+          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
         }
       }
     }
