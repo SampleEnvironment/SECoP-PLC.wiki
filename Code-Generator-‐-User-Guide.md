@@ -204,7 +204,7 @@ making it easy to identify the generated code.
 
 ## 3. How to use it to generate your own PLC SEC Node
 
-### 1) Prepare the PLC project if required
+### 1) Prepare the application project on PLC IDE. Adjust library parameters
 
 From the PLC IDE, install and add the required libraries:
 
@@ -238,19 +238,9 @@ At the moment, the only platform integrated is:
 
 - `SCHNEIDER_ELECTRIC`
 
-It is also recommended to configure the SECoP library GPL parameters in line with the SEC Node controller capabilities.
+It is also recommended to adjust some library GPL parameters.
 
-Suggested values for `SECoP.GPL`:
-
-| Parameter | Recommended value | Meaning |
-|---|---:|---|
-| `Gc_uiMaxSizeMessage` | `20000` | Maximum size of messages exchanged with SECoP clients |
-| `Gc_uiMaxNoOfClients` | `5` | Maximum number of simultaneous connected clients |
-| `Gc_uiMaxNoOfModules` | `100` | Maximum number of implemented modules in the SEC Node |
-| `Gc_uiMaxNoOfActions` | `20` | Maximum number of implemented actions in the SEC Node |
-| `Gc_uiMaxSizeDescription` | `500` | Maximum size of the description in a Status or Error Report message |
-
-`Gc_uiMaxNoOfClients` depends on the controller capabilities.  
+`SECoP.GPL.Gc_uiMaxNoOfClients` depends on the controller capabilities.  
 A high number of simultaneous clients increases PLC CPU cycle time, especially on platforms where process logic and communications do not run on separate cores.
 
 For example:
@@ -258,9 +248,16 @@ For example:
 - on an **M251**, a maximum of about **3 clients** may be appropriate
 - on an **M262**, **10 or more clients** may be possible
 
-Suggested values for `JSON_Utilities_SL.GParams`:
+If you are using the Schneider Electric platform, configure `GPL_TcpServer_SE` as follows:
 
-These values are slightly different from the default library values and are more suitable for the PLC SEC Node project.
+| Parameter | Recommended value | Notes |
+|---|---:|---|
+| `Gc_uiDataTransferChunkSize` | `Tcp Buffer Size` | Maximum buffer size for send/receive in one function call. Example values: M251 = 2048, M262 = 20000 |
+| `Gc_uiSendingMessageMaxSize` | Same value as `SECoP.GPL.Gc_uiMaxSizeMessage` | Maximum size of a message to be sent. Example value: 20000. If greater than Gc_uiDataTransferChunkSize above, message is split into several chunks that will be sent in consecutive function calls. For M262, it is recommended to set it equal to Gc_uiDataTransferChunkSize to avoid message splitting |
+
+`GPL.Gc_uiTCPServerMaxConnections` in the  `TcpUdpCommunication` library needs to be seto same value as `SECoP.GPL.Gc_uiMaxNoOfClients`
+
+Finally,.below are some suggested values for `JSON_Utilities_SL.GParams`:
 
 | Parameter | Recommended value |
 |---|---:|
@@ -268,16 +265,7 @@ These values are slightly different from the default library values and are more
 | `g_diMaxStringSize` | `512` |
 | `g_diMaxDepth` | `10` |
 
-If you are using the Schneider Electric platform, configure `GPL_TcpServer_SE` as follows:
-
-| Parameter | Recommended value | Notes |
-|---|---:|---|
-| `Gc_uiDataTransferChunkSize` | `Tcp Buffer Size` | Maximum buffer size for send/receive in one function call. Example values: M251 = 2048, M262 = 20000 |
-| `Gc_uiSendingMessageMaxSize` | `20000` | Maximum size of a message to be sent. If greater than Gc_uiDataTransferChunkSize, message is split into several chunks that will be sent in consecutive function calls. For M262, it is recommended to set it equal to Gc_uiDataTransferChunkSize to avoid message splitting |
-
-Also configure parameters for vendor-specific libraries if required.
-
-When using Schneider’s platform set `GPL.Gc_uiTCPServerMaxConnections` in the  `TcpUdpCommunication` library to same value as `SECoP.GPL.Gc_uiMaxNoOfClients`
+These values are slightly different from the default library values and are more suitable for the PLC SEC Node project.
 
 ---
 
