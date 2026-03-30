@@ -392,14 +392,14 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Write TargetChangeNewVal to PLC process tag.
 
 4. **Example value**  
-   "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal)"
+   "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTarget)"
 
 5. **Where it is used and how**  
    Used in SecopMapToPlc:  
    
    `IF fbRtrigApplyTarget_mf.Q THEN`
 
-      `   G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTargetChangeNewVal);`
+      `   G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTarget);`
 
 ---
 
