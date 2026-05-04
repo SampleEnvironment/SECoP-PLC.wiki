@@ -5,7 +5,7 @@ Below is the full configuration file used in the demo project.
 ```json
 {
   "equipment_id": "PLC SEC Node Demo",
-  "description": "PLC SEC Node Demo. Structure obtained from the Frappy demo server and then modified for PLC software development and testing purposes",
+  "description": "SEC Node structure obtained from the Frappy demo server and then modified /adapted to PLC for development and testing purposes",
   "firmware": "secnodeplc-1.0.0",
   "x-plc": {
     "tcp": {
