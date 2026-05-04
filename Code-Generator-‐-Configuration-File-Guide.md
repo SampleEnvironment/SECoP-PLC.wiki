@@ -476,7 +476,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 ---
 
-### `(<module>).x-plc.target.reach_abs_tolerance`
+### `(<module>).x-plc.target.reach_abs_tolerance_expr`
 
 1. **Type**  
    numeric
@@ -485,15 +485,63 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Numeric Drivable
 
 3. **Purpose**  
-   Target tolerance.
+   PLC expression for the absolute drive tolerance. Expressed as a string so that the tolerance can reference a live PLC process variable rather than a fixed constant. Assigned every CPU cycle..
 
 4. **Example value**  
-   0.1
+   "REAL_TO_LREAL(G_rMfSetpointAbsTol)"
 
 5. **Where it is used and how**  
-   Used in SecopInit:  
-   
-   `GVL_SecNode.G_st_mf.lrTargetDriveTolerance := 0.1;`
+   Used in PRG SecopMapFromPlc, assigned every CPU cycle:
+   ```
+   // Target reach absolute tolerance
+   GVL_SecNode.G_st_mf.lrTargetDriveTolerance := REAL_TO_LREAL(G_rMfSetpointAbsTol);
+   ```
+
+
+---
+### `(<module>).x-plc.target.limit_min_expr`
+
+1. **Type**  
+   string containing a PLC expression
+
+2. **When it applies**  
+   Numeric Drivable, when `target_min` or `target_limits` is present with `readonly=true` (PLC-driven lower limit)
+
+3. **Purpose**  
+   PLC expression to assign the live lower target limit each CPU cycle. Required when the lower limit is driven by the PLC rather than set by the SECoP client. If missing and the limit accessible has `readonly=true`, the code generator emits a task comment instead.
+
+4. **Example value**  
+   `"REAL_TO_LREAL(G_rMfSetpointLimitMin)"`
+
+5. **Where it is used and how**  
+   Used in PRG SecopMapFromPlc, assigned every CPU cycle:
+   ```
+   // Target limit min
+   GVL_SecNode.G_st_mf.lrTargetLimitsMin := REAL_TO_LREAL(G_rMfSetpointLimitMin);
+   ```
+
+---
+
+### `(<module>).x-plc.target.limit_max_expr`
+
+1. **Type**  
+   string containing a PLC expression
+
+2. **When it applies**  
+   Numeric Drivable, when `target_max` or `target_limits` is present with `readonly=true` (PLC-driven upper limit)
+
+3. **Purpose**  
+   PLC expression to assign the live upper target limit each CPU cycle. Required when the upper limit is driven by the PLC rather than set by the SECoP client. If missing and the limit accessible has `readonly=true`, the code generator emits a task comment instead.
+
+4. **Example value**  
+   `"REAL_TO_LREAL(G_rMfSetpointLimitMax)"`
+
+5. **Where it is used and how**  
+   Used in PRG SecopMapFromPlc, assigned every CPU cycle:
+   ```
+   // Target limit max
+   GVL_SecNode.G_st_mf.lrTargetLimitsMax := REAL_TO_LREAL(G_rMfSetpointLimitMax);
+   ```
 
 ---
 
