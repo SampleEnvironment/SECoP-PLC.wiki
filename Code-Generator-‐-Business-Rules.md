@@ -164,19 +164,39 @@ Each documented case corresponds to one validation finding.
 
 ---
 
-### R-ACC-004 — target_limits must be within target
+### R-ACC-004 — Range restriction parameters must be within target range
 
-#### Case — target_limits min below target min
+Applies to: `target_limits` (both scalar and v2.0 tuple format), `target_min`, `target_max`.
+
+#### Case — target_limits scalar: min below target min
 - Severity: ERROR  
 - Condition: target_limits.min is below target.min  
-- Message: target_limits.min is outside target range  
-- Path: `$.modules.<module>.accessibles.target_limits`  
+- Message: target_limits.min must be >= target.min  
+- Path: `$.modules.<module>.accessibles.target_limits.datainfo`  
 
-#### Case — target_limits max above target max
+#### Case — target_limits scalar: max above target max
 - Severity: ERROR  
 - Condition: target_limits.max is above target.max  
-- Message: target_limits.max is outside target range  
-- Path: `$.modules.<module>.accessibles.target_limits`  
+- Message: target_limits.max must be <= target.max  
+- Path: `$.modules.<module>.accessibles.target_limits.datainfo`  
+
+#### Case — target_limits tuple: member min/max out of target range
+- Severity: ERROR  
+- Condition: a target_limits tuple member's min is below target.min, or its max is above target.max  
+- Message: target_limits tuple member[i].min must be >= target.min / member[i].max must be <= target.max  
+- Path: `$.modules.<module>.accessibles.target_limits.datainfo.members[i].min` / `.max`  
+
+#### Case — target_min bounds outside target range
+- Severity: ERROR  
+- Condition: target_min.datainfo.min < target.datainfo.min, or target_min.datainfo.max > target.datainfo.max  
+- Message: target_min.datainfo.min must be >= target.datainfo.min / target_min.datainfo.max must be <= target.datainfo.max  
+- Path: `$.modules.<module>.accessibles.target_min.datainfo.min` / `.max`  
+
+#### Case — target_max bounds outside target range
+- Severity: ERROR  
+- Condition: target_max.datainfo.min < target.datainfo.min, or target_max.datainfo.max > target.datainfo.max  
+- Message: target_max.datainfo.min must be >= target.datainfo.min / target_max.datainfo.max must be <= target.datainfo.max  
+- Path: `$.modules.<module>.accessibles.target_max.datainfo.min` / `.max`  
 
 ---
 
@@ -208,11 +228,19 @@ Each documented case corresponds to one validation finding.
 - Message: The 'readonly' property must not be true for command accessibles  
 - Path: `$.modules.<module>.accessibles.<acc>.readonly`  
 
+#### Case — target marked readonly
+- Severity: ERROR  
+- Condition: accessible is `target` and readonly is true  
+- Message: Accessible 'target' must have readonly=false in this PLC SEC node configuration  
+- Path: `$.modules.<module>.accessibles.<acc>.readonly`  
+
 #### Case — invalid readonly usage
 - Severity: ERROR  
-- Condition: accessible is not command and readonly=false is used outside target or pollinterval  
-- Message: readonly=false is only allowed for target and pollinterval  
+- Condition: accessible is not command and readonly=false is used on an accessible other than `target`, `target_limits`, `target_min`, `target_max` or `pollinterval`  
+- Message: Current PLC SEC node implements readonly=false only for: target, and target_limits / target_min / target_max / pollinterval (which also accept readonly=true)  
 - Path: `$.modules.<module>.accessibles.<acc>.readonly`  
+
+> **Note:** `target_limits`, `target_min`, `target_max` and `pollinterval` accept both `readonly=true` and `readonly=false`. For limit accessibles, `readonly=true` means the limit is PLC-driven (mapped each CPU cycle from a PLC expression); `readonly=false` means the SECoP client can change the limit value.
 
 ---
 
@@ -220,9 +248,27 @@ Each documented case corresponds to one validation finding.
 
 #### Case — mismatch between target and value types
 - Severity: ERROR  
-- Condition: target type does not match value type  
-- Message: target datainfo type must match value type  
-- Path: `$.modules.<module>.accessibles.target`  
+- Condition: target.datainfo.type does not match value.datainfo.type  
+- Message: target.datainfo.type must match value.datainfo.type  
+- Path: `$.modules.<module>.accessibles.target.datainfo.type`  
+
+#### Case — string maxchars mismatch between target and value
+- Severity: ERROR  
+- Condition: value and target are both string type but their maxchars differ  
+- Message: target.datainfo.maxchars must match value.datainfo.maxchars  
+- Path: `$.modules.<module>.accessibles.target.datainfo.maxchars`  
+
+#### Case — target_limits tuple member type mismatch
+- Severity: ERROR  
+- Condition: a target_limits tuple member type does not match value.datainfo.type  
+- Message: target_limits tuple member[i].type must match value.datainfo.type  
+- Path: `$.modules.<module>.accessibles.target_limits.datainfo.members[i].type`  
+
+#### Case — target_limits scalar type mismatch
+- Severity: ERROR  
+- Condition: target_limits scalar datainfo.type does not match value.datainfo.type  
+- Message: target_limits.datainfo.type must match value.datainfo.type  
+- Path: `$.modules.<module>.accessibles.target_limits.datainfo.type`  
 
 ---
 
@@ -253,6 +299,36 @@ Each documented case corresponds to one validation finding.
 - Condition: accessibles.value.datainfo.type is 'array' or 'tuple'  
 - Message: value.datainfo.type has an open-ended internal structure. Automatic PLC value mapping cannot be generated for this type. The generator will emit task markers where manual implementation is required.  
 - Path: `$.modules.<module>.accessibles.value.datainfo.type`  
+
+---
+
+### R-ACC-012 — target_limits and target_min/target_max are mutually exclusive
+
+#### Case — both forms of range restriction present
+- Severity: ERROR  
+- Condition: target_limits and at least one of target_min / target_max are defined on the same module  
+- Message: target_limits and target_min/target_max are mutually exclusive. Use either target_limits (tuple) or individual target_min/target_max, not both.  
+- Path: `$.modules.<module>.accessibles`  
+
+---
+
+### R-ACC-013 — Range restriction only allowed for numeric target
+
+#### Case — range restriction on non-numeric target
+- Severity: ERROR  
+- Condition: target_min, target_max or target_limits is present but target.datainfo.type is not 'double' or 'int'  
+- Message: '\<acc\>' is only allowed when target.datainfo.type is a numeric scalar ('double' or 'int')  
+- Path: `$.modules.<module>.accessibles.<acc>`  
+
+---
+
+### R-ACC-014 — Range restriction requires target to have min/max defined
+
+#### Case — target range not defined
+- Severity: ERROR  
+- Condition: target_min, target_max or target_limits is present but target.datainfo.min or target.datainfo.max is missing  
+- Message: target.datainfo.min and target.datainfo.max must be configured when using range restriction parameters  
+- Path: `$.modules.<module>.accessibles.target.datainfo`  
 
 ---
 
@@ -343,7 +419,7 @@ Each documented case corresponds to one validation finding.
 #### Case — x-plc section without matching SECoP accessible
 - Severity: ERROR  
 - Condition: x-plc.value, x-plc.status, x-plc.target or x-plc.clear_errors is present but the corresponding SECoP accessible does not exist  
-- Message: x-plc.<key> is present but the SECoP accessible is missing  
+- Message: x-plc.\<key\> is present but the SECoP accessible is missing  
 - Path: `$.modules.<module>.x-plc.<key>`  
 
 ---
@@ -472,19 +548,15 @@ Each documented case corresponds to one validation finding.
 
 ---
 
-### R-PLC-023 — disabled fields should be configured when DISABLED status code is present
+### R-PLC-023 — disabled fields must be configured together
 
-#### Case — disabled_expr missing
-- Severity: WARNING  
-- Condition: status enum contains DISABLED:0 but x-plc.status.disabled_expr is not configured  
-- Message: Status enum contains DISABLED:0, but x-plc.status.disabled_expr is not configured  
-- Path: `$.modules.<module>.x-plc.status.disabled_expr`  
+When the status enum contains DISABLED:0, both `disabled_expr` and `disabled_description` may be left absent (the disabled branch is simply not generated). If only one is configured, it is a contradiction.
 
-#### Case — disabled_description missing
-- Severity: WARNING  
-- Condition: status enum contains DISABLED:0 but x-plc.status.disabled_description is not configured  
-- Message: Status enum contains DISABLED:0, but x-plc.status.disabled_description is not configured  
-- Path: `$.modules.<module>.x-plc.status.disabled_description`  
+#### Case — partial disabled configuration
+- Severity: ERROR  
+- Condition: status enum contains DISABLED:0 and exactly one of disabled_expr / disabled_description is configured  
+- Message: disabled_expr and disabled_description must be configured together (both present or both absent)  
+- Path: `$.modules.<module>.x-plc.status.disabled_expr` or `.disabled_description`  
 
 ---
 
@@ -496,17 +568,17 @@ Each documented case corresponds to one validation finding.
 - Message: x-plc.target.reach_timeout_s is only allowed for Drivable modules  
 - Path: `$.modules.<module>.x-plc.target.reach_timeout_s`  
 
-#### Case — reach_abs_tolerance on non-Drivable
+#### Case — reach_abs_tolerance_expr on non-Drivable
 - Severity: ERROR  
-- Condition: x-plc.target.reach_abs_tolerance is present and module is not Drivable  
-- Message: x-plc.target.reach_abs_tolerance is only allowed for Drivable modules  
-- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance`  
+- Condition: x-plc.target.reach_abs_tolerance_expr is present and module is not Drivable  
+- Message: x-plc.target.reach_abs_tolerance_expr is only allowed for Drivable modules  
+- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance_expr`  
 
-#### Case — reach_abs_tolerance on non-numeric target
+#### Case — reach_abs_tolerance_expr on non-numeric target
 - Severity: ERROR  
-- Condition: x-plc.target.reach_abs_tolerance is present but target type is not numeric  
-- Message: x-plc.target.reach_abs_tolerance is only allowed for Drivable modules with numeric target type ('double' or 'int')  
-- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance`  
+- Condition: x-plc.target.reach_abs_tolerance_expr is present but target type is not numeric  
+- Message: x-plc.target.reach_abs_tolerance_expr is only allowed for Drivable modules with numeric target type ('double' or 'int')  
+- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance_expr`  
 
 ---
 
@@ -518,11 +590,11 @@ Each documented case corresponds to one validation finding.
 - Message: The field x-plc.target.reach_timeout_s is not configured  
 - Path: `$.modules.<module>.x-plc.target.reach_timeout_s`  
 
-#### Case — reach_abs_tolerance missing for numeric target
+#### Case — reach_abs_tolerance_expr missing for numeric target
 - Severity: WARNING  
-- Condition: module is Drivable with numeric target and x-plc.target.reach_abs_tolerance is not configured  
-- Message: The field x-plc.target.reach_abs_tolerance is not configured  
-- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance`  
+- Condition: module is Drivable with numeric target and x-plc.target.reach_abs_tolerance_expr is not configured  
+- Message: The field x-plc.target.reach_abs_tolerance_expr is not configured  
+- Path: `$.modules.<module>.x-plc.target.reach_abs_tolerance_expr`  
 
 ---
 
@@ -533,6 +605,62 @@ Each documented case corresponds to one validation finding.
 - Condition: x-plc.target exists but change_possible_expr is not configured  
 - Message: The field x-plc.target.change_possible_expr is not configured  
 - Path: `$.modules.<module>.x-plc.target.change_possible_expr`  
+
+---
+
+### R-PLC-027 — PLC limit expression required for readonly limits
+
+#### Case — limit_min_expr missing for readonly target_min
+- Severity: WARNING  
+- Condition: target_min has readonly=true but x-plc.target.limit_min_expr is not configured  
+- Message: target_min has readonly=true but x-plc.target.limit_min_expr is not configured  
+- Path: `$.modules.<module>.x-plc.target.limit_min_expr`  
+
+#### Case — limit_max_expr missing for readonly target_max
+- Severity: WARNING  
+- Condition: target_max has readonly=true but x-plc.target.limit_max_expr is not configured  
+- Message: target_max has readonly=true but x-plc.target.limit_max_expr is not configured  
+- Path: `$.modules.<module>.x-plc.target.limit_max_expr`  
+
+#### Case — limit_min_expr missing for readonly target_limits
+- Severity: WARNING  
+- Condition: target_limits has readonly=true but x-plc.target.limit_min_expr is not configured  
+- Message: target_limits has readonly=true but x-plc.target.limit_min_expr is not configured  
+- Path: `$.modules.<module>.x-plc.target.limit_min_expr`  
+
+#### Case — limit_max_expr missing for readonly target_limits
+- Severity: WARNING  
+- Condition: target_limits has readonly=true but x-plc.target.limit_max_expr is not configured  
+- Message: target_limits has readonly=true but x-plc.target.limit_max_expr is not configured  
+- Path: `$.modules.<module>.x-plc.target.limit_max_expr`  
+
+---
+
+### R-PLC-028 — PLC limit expression must not be configured for client-writable limits
+
+#### Case — limit_min_expr configured for non-readonly target_min
+- Severity: ERROR  
+- Condition: target_min has readonly=false but x-plc.target.limit_min_expr is configured  
+- Message: x-plc.target.limit_min_expr is configured but target_min has readonly=false. limit_min_expr is only valid for PLC-driven readonly limits.  
+- Path: `$.modules.<module>.x-plc.target.limit_min_expr`  
+
+#### Case — limit_max_expr configured for non-readonly target_max
+- Severity: ERROR  
+- Condition: target_max has readonly=false but x-plc.target.limit_max_expr is configured  
+- Message: x-plc.target.limit_max_expr is configured but target_max has readonly=false. limit_max_expr is only valid for PLC-driven readonly limits.  
+- Path: `$.modules.<module>.x-plc.target.limit_max_expr`  
+
+#### Case — limit_min_expr configured for non-readonly target_limits
+- Severity: ERROR  
+- Condition: target_limits has readonly=false but x-plc.target.limit_min_expr is configured  
+- Message: x-plc.target.limit_min_expr is configured but target_limits has readonly=false. limit_min_expr is only valid for PLC-driven readonly limits.  
+- Path: `$.modules.<module>.x-plc.target.limit_min_expr`  
+
+#### Case — limit_max_expr configured for non-readonly target_limits
+- Severity: ERROR  
+- Condition: target_limits has readonly=false but x-plc.target.limit_max_expr is configured  
+- Message: x-plc.target.limit_max_expr is configured but target_limits has readonly=false. limit_max_expr is only valid for PLC-driven readonly limits.  
+- Path: `$.modules.<module>.x-plc.target.limit_max_expr`  
 
 ---
 
@@ -679,11 +807,11 @@ Each documented case corresponds to one validation finding.
 #### Case — enum_tag missing for enum parameter
 - Severity: WARNING  
 - Condition: custom parameter type is enum and enum_tag is not configured  
-- Message: x-plc.custom_parameters.<name>.enum_tag is not configured  
+- Message: x-plc.custom_parameters.\<name\>.enum_tag is not configured  
 - Path: `$.modules.<module>.x-plc.custom_parameters.<name>.enum_tag`  
 
 #### Case — read_expr missing for numeric/string parameter
 - Severity: WARNING  
 - Condition: custom parameter type is numeric or string and read_expr is not configured  
-- Message: x-plc.custom_parameters.<name>.read_expr is not configured  
-- Path: `$.modules.<module>.x-plc.custom_parameters.<name>.read_expr`  
+- Message: x-plc.custom_parameters.\<name\>.read_expr is not configured  
+- Path: `$.modules.<module>.x-plc.custom_parameters.<name>.read_expr`
