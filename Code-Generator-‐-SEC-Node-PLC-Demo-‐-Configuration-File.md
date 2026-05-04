@@ -21,7 +21,7 @@ Below is the full configuration file used in the demo project.
       "interface_classes": ["Drivable"],
       "features": [],
       "description": "Heatswitch for `mf` device",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current state (on or off)",
@@ -81,13 +81,6 @@ Below is the full configuration file used in the demo project.
           "datainfo": {
             "type": "command"
           }
-        },
-        "clear_errors": {
-          "description": "try to clear error state command",
-          "datainfo": {
-            "type": "command"
-          },
-          "readonly": false
         }
       },
       "x-plc": {
@@ -103,9 +96,6 @@ Below is the full configuration file used in the demo project.
           "enum_tag": "G_iHeatSwitchCmd",
           "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 60
-        },
-        "clear_errors": {
-          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
         }
       }
     },
@@ -115,7 +105,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "simulates some cryomagnet with persistent/non-persistent switching",
-      "implementation": "ggithub.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "ggithub.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current field in T",
@@ -159,13 +149,21 @@ Below is the full configuration file used in the demo project.
           },
           "readonly": false
         },
-        "target_limits": {
-          "description": "target range restriction",
+        "target_min": {
+          "description": "target range restriction - min allowed value",
           "datainfo": {
             "type": "double",
-            "unit": "%",
-            "min": -11,
-            "max": 11
+            "min": -15.0,
+            "max": 0.0
+          },
+          "readonly": true
+        },
+        "target_max": {
+          "description": "target range restriction - max allowed value",
+          "datainfo": {
+            "type": "double",
+            "min": 0.0,
+            "max": 15.0
           },
           "readonly": true
         },
@@ -197,8 +195,8 @@ Below is the full configuration file used in the demo project.
         "timestamp_tag": "G_stStatusPlc.sSecSinceJan1970Hr",
         "value": {
           "read_expr": "REAL_TO_LREAL(G_rMf)",
-          "outofrange_min":-25,
-          "outofrange_max":25
+          "outofrange_min": -25,
+          "outofrange_max": 25
         },
         "status": {
           "disabled_expr": "G_xMfInMaintenance",
@@ -210,7 +208,9 @@ Below is the full configuration file used in the demo project.
           "write_stmt": "G_rMfSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_mf.lrTarget)",
           "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 300,
-          "reach_abs_tolerance" : 0.1
+          "reach_abs_tolerance_expr": "REAL_TO_LREAL(G_rMfSetpointAbsTol)",
+          "limit_min_expr": "REAL_TO_LREAL(G_rMfSetpointLimitMin)",
+          "limit_max_expr": "REAL_TO_LREAL(G_rMfSetpointLimitMax)"
         },
         "clear_errors": {
           "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
@@ -223,7 +223,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Sample temperature",
@@ -263,6 +263,25 @@ Below is the full configuration file used in the demo project.
             "max": 300.0
           },
           "readonly": false
+        },
+        "target_limits": {
+          "description": "target range restriction",
+          "datainfo": {
+            "type": "tuple",
+            "members": [
+              {
+                "type": "double",
+                "min": 10.0,
+                "max": 300.0
+              },
+              {
+                "type": "double",
+                "min": 10.0,
+                "max": 100.0
+              }
+            ]
+          },
+          "readonly": true
         },
         "pollinterval": {
           "description": "default poll interval",
@@ -311,7 +330,9 @@ Below is the full configuration file used in the demo project.
           "write_stmt": "G_rSampleChTempSetpoint := LREAL_TO_REAL(GVL_SecNode.G_st_ts.lrTarget)",
           "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled",
           "reach_timeout_s": 60,
-          "reach_abs_tolerance": 0.1
+          "reach_abs_tolerance_expr": "REAL_TO_LREAL(G_rSampleChTempSetpointAbsTol)",
+          "limit_min_expr": "REAL_TO_LREAL(G_rSampleChTempSetpointLimitMin)",
+          "limit_max_expr": "REAL_TO_LREAL(G_rSampleChTempSetpointLimitMax)"
         },
         "clear_errors": {
           "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
@@ -329,7 +350,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Coil temperature",
@@ -366,13 +387,6 @@ Below is the full configuration file used in the demo project.
             "unit": "s",
             "min": 0.1,
             "max": 120.0
-          },
-          "readonly": false
-        },
-        "clear_errors": {
-          "description": "try to clear error state command",
-          "datainfo": {
-            "type": "command"
           },
           "readonly": false
         },
@@ -396,9 +410,6 @@ Below is the full configuration file used in the demo project.
           "comm_error_expr": "G_xTc1CommsError",
           "comm_error_description": "Temperature controller 1 - Communication fault"
         },
-        "clear_errors": {
-          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
-        },
         "custom_parameters": {
           "_sensor": {
             "read_expr": "G_sTc1ChannelATempSensorId"
@@ -412,7 +423,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "some temperature",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "Coil temperature",
@@ -452,13 +463,6 @@ Below is the full configuration file used in the demo project.
           },
           "readonly": false
         },
-        "clear_errors": {
-          "description": "try to clear error state command",
-          "datainfo": {
-            "type": "command"
-          },
-          "readonly": false
-        },
         "_sensor": {
           "description": "Sensor number or calibration id",
           "datainfo": {
@@ -479,9 +483,6 @@ Below is the full configuration file used in the demo project.
           "comm_error_expr": "G_xTc2CommsError",
           "comm_error_description": "Temperature controller 2 - Communication fault"
         },
-        "clear_errors": {
-          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
-        },
         "custom_parameters": {
           "_sensor": {
             "read_expr": "G_sTc2ChannelATempSensorId"
@@ -491,11 +492,11 @@ Below is the full configuration file used in the demo project.
     },
     "label": {
       "interface_classes": [
-        "Readable"
+        "Writable"
       ],
       "features": [],
       "description": "some label indicating the state of the magnet `mf`.",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "final value of label string",
@@ -504,6 +505,14 @@ Below is the full configuration file used in the demo project.
             "maxchars": 255
           },
           "readonly": true
+        },
+        "target": {
+          "description": "target value",
+          "datainfo": {
+            "type": "string",
+            "maxchars": 255
+          },
+          "readonly": false
         },
         "status": {
           "description": "current status of the module",
@@ -533,13 +542,17 @@ Below is the full configuration file used in the demo project.
             "min": 0.1,
             "max": 120.0
           },
-          "readonly": false
+          "readonly": true
         }
       },
       "x-plc": {
         "timestamp_tag": "G_stStatusPlc.sSecSinceJan1970Hr",
         "value": {
           "read_expr": "G_sProcessStatus"
+        },
+        "target": {
+          "write_stmt": "G_sProcessStatus :=  GVL_SecNode.G_st_label.sTarget",
+          "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled"
         }
       }
     },
@@ -549,7 +562,7 @@ Below is the full configuration file used in the demo project.
       ],
       "features": [],
       "description": "Current setpoint",
-      "implementation": "github.com/SampleEnvironment/SECoP-PLC/",
+      "implementator": "github.com/SampleEnvironment/SECoP-PLC/",
       "accessibles": {
         "value": {
           "description": "current value of the module",
@@ -598,13 +611,6 @@ Below is the full configuration file used in the demo project.
             "max": 120.0
           },
           "readonly": false
-        },
-        "clear_errors": {
-          "description": "try to clear error state command",
-          "datainfo": {
-            "type": "command"
-          },
-          "readonly": false
         }
       },
       "x-plc": {
@@ -621,9 +627,6 @@ Below is the full configuration file used in the demo project.
         "target": {
           "write_stmt": "G_lrCurrentSpApplied :=  GVL_SecNode.G_st_currentsp.lrTarget",
           "change_possible_expr": "NOT G_xEquipLockedInLocal AND G_xRemoteSecopEnabled"
-        },
-        "clear_errors": {
-          "cmd_stmt": "IF G_xRemoteSecopEnabled AND NOT G_xEquipLockedInLocal THEN G_xDefaultAck := TRUE; END_IF"
         }
       }
     }
