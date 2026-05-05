@@ -13,7 +13,7 @@ Below is the full configuration file used in the demo project.
       "server_port": 10767,
       "interface_healthy_tag": "G_stStatusPlc.G_xEthReady_If2"
     },
-    "secop_version": "V2019-09-16",
+    "secop_version": "V2.0",
     "plc_timestamp_tag": "G_stStatusPlc.sSecSinceJan1970Hr"
   },
   "modules": {
