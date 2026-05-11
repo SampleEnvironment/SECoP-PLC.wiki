@@ -211,6 +211,9 @@ From the PLC IDE, install and add the required libraries:
 1. **SECoP**  
    https://github.com/SampleEnvironment/SECoP-PLC/tree/master/releases/codesys-library
 
+2. **StringUtils**  
+   Codesys library for string handling
+
 2. **Any extra vendor-specific library if required**  
    for example, a library to handle the SEC Node TCP server
 
