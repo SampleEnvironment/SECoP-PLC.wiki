@@ -211,10 +211,7 @@ From the PLC IDE, install and add the required libraries:
 1. **SECoP**  
    https://github.com/SampleEnvironment/SECoP-PLC/tree/master/releases/codesys-library
 
-2. **JSON Utilities SL**  
-   https://store.codesys.com/en/codesys-iiot-libraries-sl.html
-
-3. **Any extra vendor-specific library if required**  
+2. **Any extra vendor-specific library if required**  
    for example, a library to handle the SEC Node TCP server
 
 The PLC SEC Node has been tested on Schneider Electric M251 and M262 PLCs.  
@@ -256,16 +253,6 @@ If you are using the Schneider Electric platform, configure `GPL_TcpServer_SE` a
 | `Gc_uiSendingMessageMaxSize` | Same value as `SECoP.GPL.Gc_uiMaxSizeMessage` | Maximum size of a message to be sent. Example value: 20000. If greater than Gc_uiDataTransferChunkSize above, message is split into several chunks that will be sent in consecutive function calls. For M262, it is recommended to set it equal to Gc_uiDataTransferChunkSize to avoid message splitting |
 
 `GPL.Gc_uiTCPServerMaxConnections` in the  `TcpUdpCommunication` library needs to be seto same value as `SECoP.GPL.Gc_uiMaxNoOfClients`
-
-Finally,.below are some suggested values for `JSON_Utilities_SL.GParams`:
-
-| Parameter | Recommended value |
-|---|---:|
-| `g_diMaxElements` | `1024` |
-| `g_diMaxStringSize` | `512` |
-| `g_diMaxDepth` | `10` |
-
-These values are slightly different from the default library values and are more suitable for the PLC SEC Node project.
 
 ---
 
