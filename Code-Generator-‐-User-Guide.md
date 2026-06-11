@@ -31,7 +31,7 @@ Its internal structure is intentionally split into a few simple layers:
 - `generators/`  
   Code generation layer. It generates:
   - PLC Structured Text files
-  - PLCopenXML importable files
+  - a single PLCopenXML importable file containing all the required PLC code
 
 - `utils/`  
   Naming helpers, constants and other shared utilities.
@@ -170,13 +170,13 @@ Generated output:
 - `tasklist.json`  
   List of manual tasks that still need to be completed by the PLC developer / integrator.
 
-The generated Structured Text and PLCopenXML files also contain task markers such as `TASK-001`, `TASK-002`, etc., linked to this task list.
+The generated Structured Text and PLCopenXML file also contain task markers such as `TASK-001`, `TASK-002`, etc., linked to this task list.
 
 For an example, refer to:
 
 - [Code Generator ‐ Task list example](https://github.com/SampleEnvironment/SECoP-PLC/wiki/Code-Generator-%E2%80%90-Task-list-example)
 
-### 8) Convert the Structured Text files to PLC IDE importable XML files
+### 8) Convert the Structured Text files to a PLC IDE importable XML file
 
 After the Structured Text files are generated, they are packaged into a single PLCOpenXML file
 importable from the PLC IDE.
@@ -319,11 +319,11 @@ Refer to:
 
 ---
 
-### 5) Import the generated outputs into the PLC project
+### 5) Import the generated PLC code
 
-Import all generated PLCopenXML files containing the SEC Node code into the PLC project.
+Import the generated PLCopenXML file containing the SEC Node code into the PLC project.
 
-Add POU calls to PLC Task Configuration, in this order: `SecopMapFromPlc`, `SECOP.Server`, `SecopMapToPlc`
+Add Program-POU calls to PLC Task Configuration, in this order: `SecopMapFromPlc`, `SECOP.Server`, `SecopMapToPlc`
 
 ---
 
