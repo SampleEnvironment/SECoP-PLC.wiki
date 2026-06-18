@@ -19,7 +19,7 @@ docker pull ghcr.io/sampleenvironment/secop-plc:master
 
 **macOS / Linux**
 ```bash
-docker run --rm \
+docker run --rm --pull always \
   -v "$(pwd)/inputs:/app/inputs" \
   -v "$(pwd)/outputs:/app/outputs" \
   ghcr.io/sampleenvironment/secop-plc:master \
@@ -28,7 +28,7 @@ docker run --rm \
 
 **Windows (PowerShell)**
 ```powershell
-docker run --rm `
+docker run --rm --pull always `
   -v "${PWD}/inputs:/app/inputs" `
   -v "${PWD}/outputs:/app/outputs" `
   ghcr.io/sampleenvironment/secop-plc:master `
