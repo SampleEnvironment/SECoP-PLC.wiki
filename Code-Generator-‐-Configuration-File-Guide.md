@@ -146,6 +146,31 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Used in PRG SecopMapFromPlc:  
    `GVL_SecNode.G_st_mf.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;`
 
+### `(<module>).x-plc.inactive_condition`
+
+1. **Type**  
+   string
+
+2. **When it applies**  
+   Any module. Optional
+
+3. **Purpose**  
+   PLC boolean expression to deactivate a module e.g. based on instrument or equipment configuration. Module is not shown in SEC Node structure and not available for SECoP clients (returns "NoSuchModule" error)
+
+4. **Example value**  
+   "GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir"
+
+5. **Where it is used and how**  
+   Used in PRG SecopMapFromPlc:  
+   `GVL_SecNode.G_st_press_sp.stStatus.xInactive := GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir;`
+
+   Used in module FB:
+
+   `// Deactivate module when not applicable based on the equipment configuration`
+
+   `IF iq_stStatus.xInactive AND i_sModuleRequested = iq_sName THEN...`
+
+
 ---
 
 ## 3. Value mapping
