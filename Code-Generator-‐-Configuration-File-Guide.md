@@ -155,7 +155,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Any module. Optional
 
 3. **Purpose**  
-   PLC boolean expression to deactivate a module e.g. based on instrument or equipment configuration. Module is not shown in SEC Node structure and not available for SECoP clients (returns "NoSuchModule" error)
+   PLC boolean expression to deactivate a module e.g. based on instrument or equipment configuration. Module becomes unavailable for SECoP clients  (returns "NoSuchModule" error)
 
 4. **Example value**  
    "GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir"
