@@ -40,7 +40,8 @@ Its internal structure is intentionally split into a few simple layers:
   Example input configuration files.
 
 - `outputs/`  
-  Generated outputs such as reports, resolved models, Structured Text, PLCopenXML files and task lists.
+  Generated outputs such as reports, resolved models, Structured Text, PLCopenXML files and task lists.  
+  Intermediate files (raw, normalised and resolved models) are written to the `internal/` sub-folder.
 
 You do not need to modify the internal source tree in order to use the tool.  
 For normal use, the important parts are:
@@ -57,12 +58,12 @@ Current pipeline:
 
 ### 0) Parse CLI arguments
 
-The application is executed from the command line.
+The application is executed from the command line, from the `src` folder (or with Docker, see [Code Generator ‐ Docker](https://github.com/SampleEnvironment/SECoP-PLC/wiki/Code-Generator-%E2%80%90-Docker)).
 
 Example:
 
 ```bash
-python main.py --config inputs/secnodeplc_demo_config.json --out outputs/runs
+python -m codegen.main --config ../inputs/examples/secnodeplc_demo_config.json --out ../outputs
 ```
 
 Main arguments:
@@ -89,7 +90,7 @@ The input configuration file is loaded exactly as written by the user.
 
 Generated output:
 
-- `raw_config.json`  
+- `internal/raw_config.json`  
   Copy of the raw input configuration used for traceability and debugging.
 
 ### 2) Validate and normalise it with Pydantic
@@ -98,7 +99,7 @@ The JSON file is validated against the configuration model and normalised into a
 
 Generated output:
 
-- `normalized_config.json`  
+- `internal/normalized_config.json`  
   Normalised configuration after applying the Pydantic model.
 
 ### 3) Run business-rule validation and write a validation report
@@ -128,7 +129,7 @@ This resolved view is used for artefacts that are generated once per class of mo
 
 Generated output:
 
-- `resolved_module_classes.json`  
+- `internal/resolved_module_classes.json`  
   Resolved model containing the information required at module-class level.
 
 ### 5) Resolve real-module / SEC-Node data
@@ -141,7 +142,7 @@ The application builds a second resolved model focused on:
 
 Generated output:
 
-- `resolved_real_modules.json`  
+- `internal/resolved_real_modules.json`  
   Resolved model containing the information required at real-module and SEC Node level.
 
 ### 6) Generate PLC Structured Text files from resolve models
@@ -240,6 +241,8 @@ At the moment, the only platform integrated is:
 
 It is also recommended to adjust some library GPL parameters.
 
+`SECoP.GPL.Gc_uiMaxSizeMessage` must be greater than or equal to the length of the SEC Node structure report and less than or equal to 32767.  
+
 `SECoP.GPL.Gc_uiMaxNoOfClients` depends on the controller capabilities.  
 A high number of simultaneous clients increases PLC CPU cycle time, especially on platforms where process logic and communications do not run on separate cores.
 
@@ -282,6 +285,8 @@ It also provides additional advantages, such as:
 
 If am module type is set to `string`, the protocol property `maxchars` becomes mandatory so that the PLC can dimension the string. And the same applies to `maxlen` when using arrays.
 
+The initial `pollinterval` value is set to 5 s. If 5 s is outside the configured range, the `max` value is used (or the `min` value if there is no `max`).
+
 ---
 
 ### 3) Prepare the configuration file
@@ -303,7 +308,7 @@ Refer to:
 Execute the code generator, for example:
 
 ```bash
-python main.py --config inputs/secnodeplc_demo_config.json --out outputs/runs
+python -m codegen.main --config ../inputs/examples/secnodeplc_demo_config.json --out ../outputs
 ```
 
 Then:
@@ -324,6 +329,9 @@ Refer to:
 Import the generated PLCopenXML file containing the SEC Node code into the PLC project.
 
 Add Program-POU calls to PLC Task Configuration, in this order: `SecopMapFromPlc`, `SECOP.Server`, `SecopMapToPlc`
+
+Use a cyclic task, preferably separate from the process control tasks and with a lower priority.  
+If a watchdog is configured for this task, set it high (e.g. 1 s): cycle time peaks are observed when clients connect to or disconnect from the TCP server.
 
 ---
 

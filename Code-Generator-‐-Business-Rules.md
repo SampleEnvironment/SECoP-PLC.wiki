@@ -450,12 +450,6 @@ Applies to: `target_limits` (both scalar and v2.0 tuple format), `target_min`, `
 - Message: The field x-plc.tcp.interface_healthy_tag is not configured  
 - Path: `$.x-plc.tcp.interface_healthy_tag`  
 
-#### Case — secop_version missing
-- Severity: WARNING  
-- Condition: x-plc.secop_version is not configured  
-- Message: The field x-plc.secop_version is not configured  
-- Path: `$.x-plc.secop_version`  
-
 #### Case — plc_timestamp_tag missing
 - Severity: WARNING  
 - Condition: x-plc.plc_timestamp_tag is not configured  
@@ -744,6 +738,26 @@ When the status enum contains DISABLED:0, both `disabled_expr` and `disabled_des
 
 ---
 
+### R-PLC-035 — enum_tag_is_bool requires enum members 0 and 1
+
+#### Case — enum member value other than 0 or 1
+- Severity: ERROR  
+- Condition: x-plc.value.enum_tag_is_bool or x-plc.target.enum_tag_is_bool is TRUE and the enum has members with values other than 0 and 1  
+- Message: enum_tag_is_bool is TRUE, so the enum members must only use the values 0 and 1. Invalid members: \<list\>  
+- Path: `$.modules.<module>.x-plc.value.enum_tag_is_bool` or `$.modules.<module>.x-plc.target.enum_tag_is_bool`  
+
+---
+
+### R-PLC-036 — handle_nan only allowed for double values
+
+#### Case — value type is not double
+- Severity: ERROR  
+- Condition: x-plc.value.handle_nan is TRUE and the SECoP value type is not 'double'  
+- Message: x-plc.value.handle_nan is only allowed for SECoP value type 'double'  
+- Path: `$.modules.<module>.x-plc.value.handle_nan`  
+
+---
+
 ### R-PLC-040 — clear_errors command statement
 
 #### Case — cmd_stmt missing or empty
@@ -814,4 +828,24 @@ When the status enum contains DISABLED:0, both `disabled_expr` and `disabled_des
 - Severity: WARNING  
 - Condition: custom parameter type is numeric or string and read_expr is not configured  
 - Message: x-plc.custom_parameters.\<name\>.read_expr is not configured  
-- Path: `$.modules.<module>.x-plc.custom_parameters.<name>.read_expr`
+- Path: `$.modules.<module>.x-plc.custom_parameters.<name>.read_expr`  
+
+---
+
+### R-PLC-053 — Custom parameter enum_tag_is_bool requires enum members 0 and 1
+
+#### Case — enum member value other than 0 or 1
+- Severity: ERROR  
+- Condition: x-plc.custom_parameters.\<name\>.enum_tag_is_bool is TRUE and the enum has members with values other than 0 and 1  
+- Message: enum_tag_is_bool is TRUE, so the enum members must only use the values 0 and 1. Invalid members: \<list\>  
+- Path: `$.modules.<module>.x-plc.custom_parameters.<name>.enum_tag_is_bool`  
+
+---
+
+### R-PLC-060 — exclude_condition must not be empty
+
+#### Case — exclude_condition present but empty
+- Severity: WARNING  
+- Condition: x-plc.exclude_condition is present but empty (when absent, the module is always included and no finding is produced)  
+- Message: The field x-plc.exclude_condition is present but empty  
+- Path: `$.modules.<module>.x-plc.exclude_condition`

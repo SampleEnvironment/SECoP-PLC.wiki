@@ -86,26 +86,6 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 
 ---
 
-### `(<node>).x-plc.secop_version`
-
-1. **Type**  
-   string
-
-2. **When it applies**  
-   Always
-
-3. **Purpose**  
-   SECoP protocol version used by the SEC Node, visible on the "describing" message
-
-4. **Example value**  
-   "V2019-09-16"
-
-5. **Where it is used and how**  
-   Used in PRG SecopInit:  
-   `SECOP.GVL.G_st_SecNode.sSecopVersion := 'V2019-09-16';`
-
----
-
 ### `(<node>).x-plc.plc_timestamp_tag`
 
 1. **Type**  
@@ -146,29 +126,33 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    Used in PRG SecopMapFromPlc:  
    `GVL_SecNode.G_st_mf.sTimestamp := G_stStatusPlc.sSecSinceJan1970Hr;`
 
-### `(<module>).x-plc.inactive_condition`
+### `(<module>).x-plc.exclude_condition`
 
 1. **Type**  
-   string
+   string containing a boolean expression
 
 2. **When it applies**  
    Any module. Optional
 
 3. **Purpose**  
-   PLC boolean expression to deactivate a module e.g. based on instrument or equipment configuration. Module becomes unavailable for SECoP clients  (returns "NoSuchModule" error)
+   PLC boolean expression to exclude a module from the SEC Node in real time, e.g. based on the instrument or equipment configuration. An excluded module is not part of the structure report (`describe` reply) and returns a "NoSuchModule" error to SECoP clients. Unlike a DISABLED module, an excluded module does not appear in the SEC Node structure.
+
+   When at least one module uses this parameter, the structure report is built at runtime from the non-excluded modules. Every time the set of excluded modules changes, the structure report is rebuilt and all clients are disconnected, so that they get the new SEC Node structure on reconnection.
+
+   Replaces `inactive_condition` (code generator v1.1.0): the old name is no longer accepted.
 
 4. **Example value**  
    "GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir"
 
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:  
-   `GVL_SecNode.G_st_press_sp.stStatus.xInactive := GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir;`
+   `GVL_SecNode.G_st_press_sp.xExcluded := GVL.Sel_Adsorption OR NOT GVL.Sel_Langmuir;`
+
+   The structure report is rebuilt at the end of PRG SecopMapFromPlc, from the constants `Gc_sStructReport*` declared in GVL_SecNode.
 
    Used in module FB:
 
-   `// Deactivate module when not applicable based on the equipment configuration`
-
-   `IF iq_stStatus.xInactive AND i_sModuleRequested = iq_sName THEN...`
+   `IF i_xExcluded AND i_sModuleRequested = iq_sName THEN // Return "NoSuchModule" error`
 
 
 ---
@@ -212,13 +196,28 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 5. **Where it is used and how**  
    Used in PRG SecopMapFromPlc:
 
-   `CASE G_iHeatSwitchStatus OF`
+   `GVL_SecNode.G_st_heatswitch.etValue := G_iHeatSwitchStatus;`
 
-   `   0: GVL_SecNode.G_st_heatswitch.etValue := ET_Module_heatswitch_value.Off;`
+---
 
-   `   1: GVL_SecNode.G_st_heatswitch.etValue := ET_Module_heatswitch_value.On;`
+### `(<module>).x-plc.value.enum_tag_is_bool`
 
-   `END_CASE`
+1. **Type**  
+   boolean
+
+2. **When it applies**  
+   Enum modules, when the PLC variable in `value.enum_tag` is a BOOL. Optional (default: false)
+
+3. **Purpose**  
+   Indicates that `enum_tag` is a BOOL PLC variable, so the code generator converts it to the enum value. The enum members must only use the values 0 and 1 (rule R-PLC-035, error).
+
+4. **Example value**  
+   true (with `"enum_tag": "G_xHeatSwitchStatus"`)
+
+5. **Where it is used and how**  
+   Used in PRG SecopMapFromPlc:
+
+   `GVL_SecNode.G_st_heatswitch.etValue := BOOL_TO_INT(G_xHeatSwitchStatus);`
 
 ---
 
@@ -273,6 +272,35 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    `// Return "OutOfRange" error`
 
    `IF (iq_lrValue < iq_lrValueOutOfRangeL OR iq_lrValue > iq_lrValueOutOfRangeH) THEN ...`
+
+---
+
+### `(<module>).x-plc.value.handle_nan`
+
+1. **Type**  
+   boolean
+
+2. **When it applies**  
+   Modules with a value of type `double`. Optional (default: false). Not allowed for other types (rule R-PLC-036, error)
+
+3. **Purpose**  
+   JSON can not carry NaN (Not a Number) values. Set this flag when the PLC value may be NaN: the value is then not sent; the module status goes to ERROR ("Value is NaN") and a "ReadFailed" error report is returned instead.
+
+   Status priority in the generated code (SECoP does not define one, and only one status can be shown at a time): DISABLED > communication error > hardware error > NaN > normal state.
+
+4. **Example value**  
+   true
+
+5. **Where it is used and how**  
+   Used in PRG SecopMapFromPlc, in the status and errors block:
+   ```
+   ELSIF GVL_SecNode.G_st_mf.lrValue <> GVL_SecNode.G_st_mf.lrValue THEN // NaN
+    GVL_SecNode.G_st_mf.stStatus.etCode := SECOP.ET_StatusCode.Error;
+    GVL_SecNode.G_st_mf.stStatus.sDescription := 'Value is NaN';
+    GVL_SecNode.G_st_mf.stErrorReport.xActive := TRUE;
+    GVL_SecNode.G_st_mf.stErrorReport.sClass := 'ReadFailed';
+    GVL_SecNode.G_st_mf.stErrorReport.sDescription := 'Value is NaN';
+   ```
 
 ---
 
@@ -447,13 +475,34 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    
    `IF fbRtrigApplyTarget_heatswitch.Q THEN`
 
-      `   CASE GVL_SecNode.G_st_heatswitch.etTargetChangeNewVal OF`
+      `   CASE GVL_SecNode.G_st_heatswitch.etTarget OF`
 
          `   0: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.Off;`
 
          `   1: G_iHeatSwitchCmd :=ET_Module_heatswitch_value.On;`
 
       `   END_CASE`
+
+---
+
+### `(<module>).x-plc.target.enum_tag_is_bool`
+
+1. **Type**  
+   boolean
+
+2. **When it applies**  
+   Enum. Writable or Drivable, when the PLC variable in `target.enum_tag` is a BOOL. Optional (default: false)
+
+3. **Purpose**  
+   Indicates that `enum_tag` is a BOOL PLC variable, so the code generator converts the enum target to BOOL instead of generating a CASE. The enum members must only use the values 0 and 1 (rule R-PLC-035, error).
+
+4. **Example value**  
+   true (with `"enum_tag": "G_xHeatSwitchCmd"`)
+
+5. **Where it is used and how**  
+   Used in SecopMapToPlc:
+
+   `G_xHeatSwitchCmd := INT_TO_BOOL(GVL_SecNode.G_st_heatswitch.etTarget);`
 
 ---
 
@@ -504,13 +553,15 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 ### `(<module>).x-plc.target.reach_abs_tolerance_expr`
 
 1. **Type**  
-   numeric
+   string containing a numeric PLC expression
 
 2. **When it applies**  
    Numeric Drivable
 
 3. **Purpose**  
    PLC expression for the absolute drive tolerance. Expressed as a string so that the tolerance can reference a live PLC process variable rather than a fixed constant. Assigned every CPU cycle..
+
+   For `double` targets the tolerance must be greater than 0: with 0, only target values exactly representable as REAL/LREAL would be reached, and the module would stay BUSY until the timeout. For `int` targets, 0 is valid. If missing, a warning is raised (rule R-PLC-025) and a task is added to the task list.
 
 4. **Example value**  
    "REAL_TO_LREAL(G_rMfSetpointAbsTol)"
@@ -647,13 +698,26 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 5. **Where it is used and how**
    Used in SecopMapFromPlc:
 
-   `CASE plc_tag_for_enum_custom_param OF `
+   `GVL_SecNode.G_st_moduleclass.et_customparam := plc_tag_for_enum_custom_param;`
 
-   `   value0: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key0;		`
+---
 
-   `   value1: GVL_SecNode.G_st_moduleclass.et_customparam := ET_Module_moduleclass_customparam.key1;`
+### `(<module>).x-plc.custom_parameters.<param>.enum_tag_is_bool`
 
-   `   ...`
+1. **Type**  
+   boolean
 
-   `END_CASE `
+2. **When it applies**  
+   Enum customised parameter, when the PLC variable in `enum_tag` is a BOOL. Optional (default: false)
+
+3. **Purpose**  
+   Indicates that `enum_tag` is a BOOL PLC variable, so the code generator converts it to the enum value. The enum members must only use the values 0 and 1 (rule R-PLC-053, error).
+
+4. **Example value**  
+   true
+
+5. **Where it is used and how**  
+   Used in SecopMapFromPlc:
+
+   `GVL_SecNode.G_st_moduleclass.et_customparam := BOOL_TO_INT(plc_tag_for_enum_custom_param);`
 
