@@ -40,7 +40,9 @@ Refer to the [FB_Module example](https://github.com/SampleEnvironment/SECoP-PLC/
 **3 – Server** contains:
 
 - The interface `I_ProcessModules`
-- The `Server` program (PRG), which implements the PLC TCP server used for communication with SECoP clients
+- The `Server` program (PRG), which implements the PLC TCP server used for communication with SECoP clients, and replies to [UDP discovery](https://sampleenvironment.github.io/secop-site/specification/discovery.html) requests
+
+> **UDP discovery:** To make it work from frappy-scan: since it uses global broadcast, it may not find the PLC. Disconnect all other interfaces, including Wi-Fi. If multiple interfaces need to be up, the one connecting to the PLC needs a higher priority so that the discovery message always goes through it. Also be careful with firewalls.
 
 Since the communication layer is used here, vendor-specific function blocks are called from this PRG.  
 For example, when using an M262 PLC, the Schneider Electric *TcpUdpCommunication* native library is used to implement the server.

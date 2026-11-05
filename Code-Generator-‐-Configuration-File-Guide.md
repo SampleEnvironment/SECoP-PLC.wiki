@@ -29,7 +29,7 @@ For concrete examples, refer to the [configuration file of the demo project](htt
 ### `(<node>).x-plc.tcp.server_ip`
 
 1. **Type**  
-   string containing an IP address
+   string containing an IP address, or the name of a PLC tag (STRING) containing it (e.g. IP address assigned by DHCP)
 
 2. **When it applies**  
    Always
@@ -38,10 +38,12 @@ For concrete examples, refer to the [configuration file of the demo project](htt
    IP address used by the SEC Node TCP server.
 
 4. **Example value**  
-   "192.168.1.10"
+   "G_stStatusPlc.G_sIpAddress_If2" (PLC tag) or "192.168.1.10" (IP address)
 
 5. **Where it is used and how**  
-   Used in PRG SecopInit:  
+   Used in PRG SecopMapFromPlc:  
+   `SECOP.GVL.G_st_SecNode.sTcpServerIp := G_stStatusPlc.G_sIpAddress_If2;`  
+   or  
    `SECOP.GVL.G_st_SecNode.sTcpServerIp := '192.168.1.10';`
 
 ---

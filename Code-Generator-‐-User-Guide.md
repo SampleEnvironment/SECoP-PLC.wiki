@@ -241,7 +241,7 @@ At the moment, the only platform integrated is:
 
 It is also recommended to adjust some library GPL parameters.
 
-`SECoP.GPL.Gc_uiMaxSizeMessage` must be greater than or equal to the length of the SEC Node structure report and less than or equal to 32767.  
+`SECoP.GPL.Gc_uiMaxSizeMessage` must be greater than the length of the SEC Node [structure report](https://sampleenvironment.github.io/secop-site/specification/descriptive.html#properties-and-descriptive-data) in JSON (e.g. 100 characters more, to leave room for the rest of the `describing` message) and less than or equal to 32767.  
 
 `SECoP.GPL.Gc_uiMaxNoOfClients` depends on the controller capabilities.  
 A high number of simultaneous clients increases PLC CPU cycle time, especially on platforms where process logic and communications do not run on separate cores.
@@ -258,7 +258,7 @@ If you are using the Schneider Electric platform, configure `GPL_TcpServer_SE` a
 | `Gc_uiDataTransferChunkSize` | `Tcp Buffer Size` | Maximum buffer size for send/receive in one function call. Example values: M251 = 2048, M262 = 20000 |
 | `Gc_uiSendingMessageMaxSize` | Same value as `SECoP.GPL.Gc_uiMaxSizeMessage` | Maximum size of a message to be sent. Example value: 20000. If greater than Gc_uiDataTransferChunkSize above, message is split into several chunks that will be sent in consecutive function calls. For M262, it is recommended to set it equal to Gc_uiDataTransferChunkSize to avoid message splitting |
 
-`GPL.Gc_uiTCPServerMaxConnections` in the  `TcpUdpCommunication` library needs to be seto same value as `SECoP.GPL.Gc_uiMaxNoOfClients`
+`GPL.Gc_uiTCPServerMaxConnections` in the `TcpUdpCommunication` library needs to be set to the same value as `SECoP.GPL.Gc_uiMaxNoOfClients`
 
 ---
 

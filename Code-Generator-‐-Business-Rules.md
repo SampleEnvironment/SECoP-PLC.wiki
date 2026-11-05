@@ -22,6 +22,17 @@ Each documented case corresponds to one validation finding.
 
 ---
 
+### R-NODE-002 — UDP discovery reply size
+
+#### Case — equipment_id, firmware and description too long
+- Severity: ERROR  
+- Applies to: Root  
+- Condition: the combined length of equipment_id, firmware and description (JSON-encoded) exceeds 430 bytes, so that the UDP discovery reply does not fit in 508 bytes  
+- Message: The combined length of equipment_id, firmware and description must not exceed 430 bytes (UDP discovery reply)  
+- Path: `$`  
+
+---
+
 ## B. Module-level rules
 
 ### R-MOD-001 — interface_classes must contain exactly one class
@@ -421,6 +432,16 @@ Applies to: `target_limits` (both scalar and v2.0 tuple format), `target_min`, `
 - Condition: x-plc.value, x-plc.status, x-plc.target or x-plc.clear_errors is present but the corresponding SECoP accessible does not exist  
 - Message: x-plc.\<key\> is present but the SECoP accessible is missing  
 - Path: `$.modules.<module>.x-plc.<key>`  
+
+---
+
+### R-PLC-002 — SEC node strings length
+
+#### Case — equipment_id or firmware too long
+- Severity: ERROR  
+- Condition: equipment_id or firmware (JSON-encoded) is longer than 80 characters (PLC STRING)  
+- Message: The field \<field\> must not exceed 80 characters (PLC STRING)  
+- Path: `$.equipment_id` or `$.firmware`  
 
 ---
 

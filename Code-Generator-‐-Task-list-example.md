@@ -6,7 +6,7 @@ Below is an example of task list content:
 [
   {
     "id": "TASK-001",
-    "plc_path": "SecopInit.sec_node.tcp.server_ip",
+    "plc_path": "SecopMapFromPlc.sec_node.tcp.server_ip",
     "message": "Configure SEC node TCP server IP."
   },
   {
